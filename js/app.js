@@ -55,7 +55,7 @@
   };
 
   /**
-   * Returns the average best score across all 12 sections for a user.
+   * Returns the average best score across all 13 sections for a user.
    * Only counts sections that have at least one attempt.
    */
   const averageBestScore = (user) => {
@@ -306,7 +306,7 @@
     { id: 'dashboard', label: 'Dashboard' },
     ...(() => {
       if (!window.WC_DATA || !Array.isArray(window.WC_DATA.sections)) {
-        return Array.from({ length: 12 }, (_, i) => ({
+        return Array.from({ length: 13 }, (_, i) => ({
           id: `q${i + 1}`,
           label: `Q${i + 1}`,
         }));
@@ -476,6 +476,8 @@
           <div class="mode-toggle">
             <button class="btn mode-btn${App.currentMode === 'study' ? ' mode-active' : ''}"
                     id="study-mode-btn">&#128218; Study Mode</button>
+            <button class="btn mode-btn${App.currentMode === 'contest' ? ' mode-active' : ''}"
+                    id="contest-mode-btn">&#127942; Contest</button>
             <button class="btn mode-btn${App.currentMode === 'quiz' ? ' mode-active' : ''}"
                     id="quiz-mode-btn">&#9999;&#65039; Quiz Mode</button>
           </div>
@@ -485,6 +487,7 @@
       </div>`;
 
     document.getElementById('study-mode-btn').addEventListener('click', () => App.setMode('study'));
+    document.getElementById('contest-mode-btn').addEventListener('click', () => App.setMode('contest'));
     document.getElementById('quiz-mode-btn').addEventListener('click', () => App.setMode('quiz'));
 
     renderSectionContent(section);
@@ -496,6 +499,8 @@
 
     if (App.currentMode === 'study') {
       content.innerHTML = `<div class="study-content">${section.studyHTML ?? '<p>No study content available.</p>'}</div>`;
+    } else if (App.currentMode === 'contest') {
+      content.innerHTML = `<div class="contest-content">${section.contestHTML ?? '<p>No contest content available for this section.</p>'}</div>`;
     } else {
       content.innerHTML = '<div id="quiz-container" class="quiz-container"></div>';
       Quiz.start(section.id, App.currentUser?.id);
@@ -547,14 +552,16 @@
   };
 
   App.setMode = (mode) => {
-    if (mode !== 'study' && mode !== 'quiz') return;
+    if (mode !== 'study' && mode !== 'contest' && mode !== 'quiz') return;
     App.currentMode = mode;
     Quiz.reset();
 
     // Update mode toggle button states
     const studyBtn = document.getElementById('study-mode-btn');
+    const contestBtn = document.getElementById('contest-mode-btn');
     const quizBtn = document.getElementById('quiz-mode-btn');
     if (studyBtn) studyBtn.classList.toggle('mode-active', mode === 'study');
+    if (contestBtn) contestBtn.classList.toggle('mode-active', mode === 'contest');
     if (quizBtn) quizBtn.classList.toggle('mode-active', mode === 'quiz');
 
     // Re-render just the section content area
